@@ -4,21 +4,21 @@
 #include <st/h5/stm32h563vgtx-pinctrl.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
-/{
+/ {
 	model = "GNSS Development Board";
 	compatible = "st,gnss-dev-board";
 
-	chosen{
+	chosen {
 		zephyr,sram = &sram1;
-		zephyr,flash  = &flash0;
+		zephyr,flash = &flash0;
 	};
 
-	aliases{
+	aliases {
 		led0 = &user_led;
 		led1 = &gn_led;
 	};
 
-	leds{
+	leds {
 		compatible = "gpio-leds";
 		user_led: user_led {
 			gpios = <&gpioe 12 GPIO_ACTIVE_HIGH>;
@@ -33,7 +33,7 @@
 	buttons {
 		compatible = "gpio-keys";
 
-		user_button: user_button{
+		user_button: user_button {
 			gpios = <&gpiod 4 GPIO_ACTIVE_LOW>;
 			label = "USER BUTTON";
 			zephyr,code = <INPUT_KEY_0>;
@@ -60,7 +60,7 @@
 };
 
 &rcc {
-	clocks = <&clk_hsi>;	
+	clocks = <&clk_hsi>;
 	clock-frequency = <64000000>;
 	ahb-prescaler = <1>;
 	apb1-prescaler = <1>;
@@ -68,7 +68,7 @@
 	apb3-prescaler = <1>;
 };
 
-&sdmmc1{
+&sdmmc1 {
 	pinctrl-0 = <&sdmmc1_d0_pc8 &sdmmc1_d1_pc9 &sdmmc1_d2_pc10 &sdmmc1_d3_pc11 &sdmmc1_ck_pc12 &sdmmc1_cmd_pd2>;
 	pinctrl-names = "default";
 	bus-width = <4>;
@@ -84,30 +84,29 @@
 };
 &i2c1 {
 	pinctrl-0 = <&i2c1_scl_pb6 &i2c1_sda_pb7>;
-        pinctrl-names = "default";
-        status = "okay";
-        clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-names = "default";
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
 
 	bmm350@14 {
 		compatible = "bosch,bmm350";
 		reg = <0x14>;
-		drdy-gpios = <&gpiod 5 GPIO_ACTIVE_HIGH>;/* want to verify*/
+		drdy-gpios = <&gpiod 5 GPIO_ACTIVE_HIGH>; /* want to verify*/
 		status = "okay";
-
 	};
 };
-		
+
 &i2c4 {
 	pinctrl-0 = <&i2c4_scl_pd12 &i2c4_sda_pd13>;
-        pinctrl-names = "default";
-        status = "okay";
-        clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-names = "default";
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
 
 	bmp581@46 {
 		compatible = "bosch,bmp581";
-                reg = <0x46>;
+		reg = <0x46>;
 		int-gpios = <&gpiob 10 GPIO_ACTIVE_HIGH>;
-                status = "okay";
+		status = "okay";
 	};
 };
 
@@ -120,38 +119,35 @@
 	imu42688@0 {
 		compatible = "invensense,icm42688";
 		reg = <0>;
-		spi-max-frequency = <10000>;/*want to check*/
-		int-gpios = <&gpioe 3 GPIO_ACTIVE_HIGH>;/* int2 is not defined in the invensense,icm4268x.yaml */
+		spi-max-frequency = <24000000>;  		
+		int-gpios = <&gpioe 3 GPIO_ACTIVE_HIGH>; /* int2 is not defined in the invensense,icm4268x.yaml */
 	};
 };
 
-
 &mac {
-        status = "okay";
-        pinctrl-0 = <&eth_rxd0_pc4
-                     &eth_rxd1_pc5
-                     &eth_ref_clk_pa1
-                     &eth_crs_dv_pa7
-                     &eth_tx_en_pa5
-                     &eth_txd0_pb12
-	             &eth_txd1_pb15>;        
-        pinctrl-names = "default";
+	status = "okay";
+	pinctrl-0 = <&eth_rxd0_pc4
+		     &eth_rxd1_pc5
+		     &eth_ref_clk_pa1
+		     &eth_crs_dv_pa7
+		     &eth_tx_en_pa5
+		     &eth_txd0_pb12
+		     &eth_txd1_pb15>;
+	pinctrl-names = "default";
 	phy-connection-type = "rmii";
-        phy-handle = <&eth_phy>;
+	phy-handle = <&eth_phy>;
 };
-
 
 &mdio {
-        status = "okay";
-        pinctrl-0 = <&eth_mdio_pa2 &eth_mdc_pc1>;
-        pinctrl-names = "default";
+	status = "okay";
+	pinctrl-0 = <&eth_mdio_pa2 &eth_mdc_pc1>;
+	pinctrl-names = "default";
 
-        	eth_phy: ethernet-phy@0 {
-                         compatible = "ti,dp83825";
-                         reset-gpios= <&gpioe 7 GPIO_ACTIVE_LOW>;
-                         int-gpios =  <&gpioa 0 GPIO_ACTIVE_LOW>;
-                         ti,interface-type = "rmii-25MHz"
-                         reg <0x00>; /*need to verified*/
-                };
+	eth_phy: ethernet-phy@0 {
+		compatible = "ti,dp83825";
+		reset-gpios = <&gpioe 7 GPIO_ACTIVE_LOW>;
+		int-gpios = <&gpioa 0 GPIO_ACTIVE_LOW>;
+		ti,interface-type = "rmii-25MHz";
+		reg = <0x00>; /*need to verified*/
+	};
 };
-
