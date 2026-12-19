@@ -11,6 +11,7 @@
 	chosen{
 		zephyr,sram = &sram1;
 		zephyr,flash  = &flash0;
+		zephyr,console = &usart3;
 	};
 
 	aliases{
@@ -49,39 +50,40 @@
 	};
 };
 
-&usart1 {
-	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
-	pinctrl-names = "default";
-	status = "okay";
-};
-
 &clk_hsi {
 	status = "okay";
 };
 
+&pll{
+	clocks = <&clk_hsi>;
+	div-m = <16>;
+	mul-n = <125>;
+	div-p = <2>;
+	div-q = <4>;
+	status = "okay";
+};
+
 &rcc {
-	clocks = <&clk_hsi>;	
-	clock-frequency = <64000000>;
+	clocks = <&pll>;
+	clock-frequency = <DT_FREQ_M(250)>;
 	ahb-prescaler = <1>;
 	apb1-prescaler = <1>;
 	apb2-prescaler = <1>;
 	apb3-prescaler = <1>;
 };
 
-&sdmmc1{
-	pinctrl-0 = <&sdmmc1_d0_pc8 &sdmmc1_d1_pc9 &sdmmc1_d2_pc10 &sdmmc1_d3_pc11 &sdmmc1_ck_pc12 &sdmmc1_cmd_pd2>;
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
 	pinctrl-names = "default";
-	bus-width = <4>;
-	cd-gpios = <&gpioa 8 GPIO_ACTIVE_LOW>;
 	status = "okay";
 };
 
-&fdcan1 {
-	pinctrl-0 = <&fdcan1_rx_pd0 &fdcan1_tx_pd1>;
+&usart3{
+	pinctrl-0 = <&usart3_tx_pd8 &usart3_rx_pd9>;
 	pinctrl-names = "default";
-	phys = <&can_transceiver>;
 	status = "okay";
 };
+
 &i2c1 {
 	pinctrl-0 = <&i2c1_scl_pb6 &i2c1_sda_pb7>;
         pinctrl-names = "default";
@@ -91,12 +93,12 @@
 	bmm350@14 {
 		compatible = "bosch,bmm350";
 		reg = <0x14>;
-		drdy-gpios = <&gpiod 5 GPIO_ACTIVE_HIGH>;/* want to verify*/
+		drdy-gpios = <&gpiod 5 GPIO_ACTIVE_HIGH>;
 		status = "okay";
 
 	};
 };
-		
+
 &i2c4 {
 	pinctrl-0 = <&i2c4_scl_pd12 &i2c4_sda_pd13>;
         pinctrl-names = "default";
@@ -118,9 +120,73 @@
 	cs-gpios = <&gpioe 4 GPIO_ACTIVE_LOW>;
 
 	imu42688@0 {
-		compatible = "invensense,icm42688";
+		compatible = "invensense,icm42688", "invensense,icm4268x";
 		reg = <0>;
-		spi-max-frequency = <10000>;/*want to check*/
+		spi-max-frequency = <24000000>;/*want to check*/
 		int-gpios = <&gpioe 3 GPIO_ACTIVE_HIGH>;/* int2 is not defined in the invensense,icm4268x.yaml */
+	};
+};
+
+&spi3 {
+	pinctrl-0 = <&spi3_sck_pb3 &spi3_miso_pb4 &spi3_mosi_pd6>;
+	pinctrl-names = "default";
+	status = "okay";
+	cs-gpios = <&gpioa 14 GPIO_ACTIVE_LOW>;
+
+	f9p@0 {
+		compatible = "u-blox,f9p";
+		reg = <0>;
+		spi-max-frequency = <5500000>;
+		reset-gpios = <&gpioe 0 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&sdmmc1{
+	pinctrl-0 = <&sdmmc1_d0_pc8 &sdmmc1_d1_pc9 &sdmmc1_d2_pc10 &sdmmc1_d3_pc11 &sdmmc1_ck_pc12 &sdmmc1_cmd_pd2>;
+	pinctrl-names = "default";
+	bus-width = <4>;
+	cd-gpios = <&gpioa 8 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	mmc {
+		compatible ="zephyr,sdmmc-disk";
+		disk-name = "SD";
+		status = "okay";
+	};
+};
+
+&fdcan1 {
+	clocks = <&rcc STM32_CLOCK(APB1_2, 9)>, <&rcc STM32_SRC_PLL1_Q FDCAN_SEL(1)>;
+	pinctrl-0 = <&fdcan1_rx_pd0 &fdcan1_tx_pd1>;
+	pinctrl-names = "default";
+	phys = <&can_transceiver>;
+	status = "okay";
+};
+
+&mac {
+	status = "okay";
+	pinctrl-0 = <&eth_rmii_rxd0_pc4
+		     &eth_rmii_rxd1_pc5
+		     &eth_rmii_ref_clk_pa1
+		     &eth_rmii_crs_dv_pa7
+		     &eth_rmii_tx_en_pa5
+		     &eth_rmii_txd0_pb12
+		     &eth_rmii_txd1_pb15>;
+	pinctrl-names = "default";
+	phy-connection-type = "rmii";
+	phy-handle = <&eth_phy>;
+};
+
+&mdio {
+	status = "okay";
+	pinctrl-0 = <&eth_mdio_pa2 &eth_mdc_pc1>;
+	pinctrl-names = "default";
+
+	eth_phy: ethernet-phy@0 {
+		compatible = "ti,dp83825";
+		reset-gpios = <&gpioe 7 GPIO_ACTIVE_LOW>;
+		int-gpios = <&gpioa 0 GPIO_ACTIVE_LOW>;
+		ti,interface-type = "rmii-25MHz";
+		reg = <0x00>; /*need to verified*/
 	};
 };
